@@ -1,13 +1,13 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
 import { Platform } from 'react-native';
 import Constants from 'expo-constants';
+import { ENV } from '../config/env';
 import { getAccessToken, getRefreshToken, saveTokens, clearTokens } from '../utils/secureStore';
 
 // Tự động phát hiện IP máy tính chạy Backend khi dùng thiết bị thật hoặc máy ảo
 const getDefaultBaseUrl = (): string => {
-  const envUrl = process.env.EXPO_PUBLIC_API_URL?.trim();
-  if (envUrl) {
-    return envUrl.replace(/\/+$/, '');
+  if (ENV.API_URL) {
+    return ENV.API_URL;
   }
 
   const hostUri =
@@ -37,7 +37,7 @@ if (__DEV__) {
 
 export const apiClient = axios.create({
   baseURL: DEFAULT_BASE_URL,
-  timeout: 15000,
+  timeout: ENV.API_TIMEOUT,
   headers: {
     'Content-Type': 'application/json',
   },

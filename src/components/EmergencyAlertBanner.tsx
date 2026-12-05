@@ -7,7 +7,7 @@ import { fontFamily } from '../constants/typography';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { dismissCurrentAlert, EmergencyAlert } from '../store/slices/alertSlice';
 import { CenterDialogModal, PrimaryButton, useFontScale } from './ui';
-import { formatAlertMessage } from '../utils/alertFormat';
+import { formatAlertMessage, formatAlertValue } from '../utils/alertFormat';
 
 export interface EmergencyAlertBannerProps {
   onViewAlert?: (alert: EmergencyAlert) => void;
@@ -44,10 +44,10 @@ export const EmergencyAlertBanner: React.FC<EmergencyAlertBannerProps> = ({ onVi
   if (!alert) return null;
 
   const metricInfo = alert.metric ? METRIC_LABELS[alert.metric] : undefined;
-  const formattedValue =
-    alert.value !== undefined && !isNaN(alert.value)
-      ? `${String(alert.value).replace('.', ',')} ${metricInfo?.unit || ''}`.trim()
-      : null;
+  const roundedValue = formatAlertValue(alert.value, true);
+  const formattedValue = roundedValue
+    ? `${roundedValue} ${metricInfo?.unit || ''}`.trim()
+    : null;
 
   const formattedTime = new Date(alert.timestamp).toLocaleTimeString('vi-VN', {
     hour: '2-digit',

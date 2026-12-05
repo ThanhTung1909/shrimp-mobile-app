@@ -25,7 +25,7 @@ import { setPondSelectorOpen } from '../../store/slices/uiSlice';
 import { usePondSubscription } from '../../utils/usePondSubscription';
 import { SensorCard } from '../../components/pond/SensorCard';
 import { DaylightCard, PrimaryButton, StatusDot, useFontScale } from '../../components/ui';
-import { formatAlertMessage } from '../../utils/alertFormat';
+import { formatAlertMessage, formatAlertValue } from '../../utils/alertFormat';
 
 function fmtTime(iso?: string | null): string {
   if (!iso) return '--';
@@ -323,7 +323,7 @@ export const PondDetailScreen: React.FC = () => {
                 ]}
               >
                 {formatAlertMessage(activePondAlert.message) ||
-                  `Cảnh báo ${formatAlertMessage(activePondAlert.metricName)}: ${activePondAlert.triggeredValue}`}
+                  `Cảnh báo ${formatAlertMessage(activePondAlert.metricName)}: ${formatAlertValue(activePondAlert.triggeredValue) ?? activePondAlert.triggeredValue}`}
               </Text>
             </View>
             {activePondAlert.recommendation?.actionSuggestion ? (

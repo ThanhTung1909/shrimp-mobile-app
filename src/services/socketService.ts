@@ -1,5 +1,6 @@
 import { io, Socket } from 'socket.io-client';
 import axios from 'axios';
+import { ENV } from '../config/env';
 import { DEFAULT_BASE_URL, extractRefreshTokens } from './apiClient';
 import { getAccessToken, getRefreshToken, saveTokens } from '../utils/secureStore';
 import type { AppDispatch, RootState } from '../store';
@@ -8,13 +9,13 @@ import { addEmergencyAlert, fetchAlertsThunk } from '../store/slices/alertSlice'
 import { setSocketConnected } from '../store/slices/uiSlice';
 
 const getWebSocketUrl = (): string => {
-  let url = DEFAULT_BASE_URL;
+  let url = ENV.WS_URL ?? DEFAULT_BASE_URL;
   if (url.startsWith('https://')) {
     url = url.replace('https://', 'wss://');
   } else if (url.startsWith('http://')) {
     url = url.replace('http://', 'ws://');
   }
-  return `${url}/telemetry`;
+  return url.endsWith('/telemetry') ? url : `${url}/telemetry`;
 };
 
 class SocketService {

@@ -16,6 +16,18 @@ export const ALERT_METRIC_META: Record<string, AlertMetricMeta> = {
   no2: { label: 'Khí độc NO2', unit: 'mg/L' },
 };
 
+export function formatAlertValue(
+  value?: number | null,
+  useComma = true
+): string | null {
+  if (value === null || value === undefined || isNaN(Number(value))) {
+    return null;
+  }
+  const rounded = Math.round(Number(value) * 100) / 100;
+  const fixed = (Object.is(rounded, -0) ? 0 : rounded).toFixed(2);
+  return useComma ? fixed.replace('.', ',') : fixed;
+}
+
 export function formatAlertTitle(
   metricName?: string | null,
   triggeredValue?: number | null
@@ -26,10 +38,10 @@ export function formatAlertTitle(
   }
   const meta = ALERT_METRIC_META[key];
   const label = meta?.label || metricName || 'Cảnh báo ao nuôi';
-  if (triggeredValue === null || triggeredValue === undefined || isNaN(Number(triggeredValue))) {
+  const formattedVal = formatAlertValue(triggeredValue, true);
+  if (!formattedVal) {
     return label;
   }
-  const formattedVal = String(Number(triggeredValue)).replace('.', ',');
   return meta?.unit ? `${label}: ${formattedVal} ${meta.unit}` : `${label}: ${formattedVal}`;
 }
 
@@ -43,5 +55,10 @@ export function formatAlertMessage(msg?: string | null): string {
     .replace(/\bwaterLevel\b/gi, 'Mực nước')
     .replace(/\bdevice_status\b/gi, 'Trạng thái trạm cảm biến')
     .replace(/\bnh3\b/gi, 'NH3')
-    .replace(/\bno2\b/gi, 'NO2');
+    .replace(/\bno2\b/gi, 'NO2')
+    .replace(/(\d+)([.,])(\d{3,})/g, (raw, intPart, sep, fracPart) => {
+      const numeric = Number(`${intPart}.${fracPart}`);
+      if (isNaN(numeric)) return raw;
+      return formatAlertValue(numeric, sep === ',') ?? raw;
+    });
 }
